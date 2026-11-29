@@ -1,24 +1,12 @@
 package clases;
 
 public class Parcela {
-    // gestiona su propio ciclo de vida
-
-    // atributos:
-    private String tipoTerreno;
-    // puede ser arbol (T), matorral(m), agua(a), cortafuegos(~), roca(^)
-    private String estado;
-    // puede ser intacta (" "), ardiendo("*") o calcinada("#)
-    private int combustible; // numero de ciclos que tarda en pegarse fuego
-    // para arboles -->3; matorrales -->1; el resto 0 que no arde
+    private String tipoTerreno;   // T, m, a, ~, ^
+    private String estado;        // " " intacta, "*" ardiendo, "#" calcinada
+    private int combustible;
     private boolean proximamenteArdiendo = false;
 
-    // creo el constructor
     public Parcela() {
-        // genero aleatoriamente el terreno
-        // 55% arbol, 20% matorral, 10% agua, 10% cortafuegos. 5%roca
-        // inicio su estado como intacta y su combustible como toque
-
-        // tengo que hacer que tipo terreno sea aleatorio
         int aleatorio = (int) (Math.random() * 100) + 1;
         if (aleatorio <= 55) {
             this.tipoTerreno = "T";
@@ -39,114 +27,73 @@ public class Parcela {
         this.estado = " ";
     }
 
-    // creo los métodos
-    /**
-     * 
-     * @param combustible
-     * @return
-     */
-    public static boolean esCombustible(int combustible) {
-        boolean arde = true;
-        if (combustible > 0) {
-            arde = true;
-        } else {
-            arde = false;
-        }
-
-        // necesito hacer que si puede arder, devuelva true, si no false
-        return arde;
+    public boolean esCombustible() {
+        return (tipoTerreno.equals("T") || tipoTerreno.equals("m")) && combustible > 0;
     }
 
-    /**
-     * 
-     * @param estado
-     * @return
-     */
     public boolean estaIntacta() {
-        boolean intacta = true;
-        if (this.estado.equals(" ")) {
-            intacta = true;
-        } else {
-            intacta = false;
-        }
-
-        return intacta;
+        return estado.equals(" ");
     }
 
-    /**
-     * 
-     * @param estado
-     * @return
-     */
-    public boolean estaArdiendo(String estado) {
-        boolean fuego = true;
-        if (estado.equals("*")) {
-            fuego = true;
-        } else {
-            fuego = false;
-        }
-        return fuego;
+    public boolean estaArdiendo() {
+        return estado.equals("*");
     }
 
-    /**
-     * 
-     */
+    public boolean estaCalcinada() {
+        return estado.equals("#");
+    }
+
     public void prender() {
-        // cambia el estado a ardiendo si esaba intacta y es consumible
-        if (this.estado.equals(" ") && this.combustible > 0) {
-            this.estado = "*";
+        if (estaIntacta() && esCombustible()) {
+            estado = "*";
         }
     }
 
-    /**
-     * 
-     */
     public void marcarParaArder() {
-        this.proximamenteArdiendo = true;
+        proximamenteArdiendo = true;
     }
 
-    /**
-     * 
-     */
     public void aplicarSiguienteEstado() {
-        // comprueba si la parcela esta marcada para arder
-        // si sí, pone su estado en ardiendo y reestablece el flag proximamente ardiendo
-        if (this.proximamenteArdiendo == true) {
-            this.estado = "*";
-            this.proximamenteArdiendo = false;
+        if (proximamenteArdiendo) {
+            estado = "*";
+            proximamenteArdiendo = false;
         }
     }
 
-    /**
-     * 
-     * @param parcela
-     */
-    public void consumirTurno(String parcela) {
-        // si la parcela esta ardiendo, resta 1 punto a su consumible
-        // si consumible llega a 0. establecela en calcinada
-        if (parcela.equals("*")) {
-            this.combustible = combustible - 1;
-        }
-        if (this.combustible == 0 && (parcela.equals("T") || parcela.equals("m"))) {
-            // parcela no puede ser agua(a), cortafuegos(~) o roca(^)
-            // o lo que es lo mismo, parcela = arbol (T)o matorral(m)
-            this.estado = "#";
+    public void consumirTurno() {
+        if (estaArdiendo()) {
+            combustible = combustible - 1;
+            if (combustible == 0) {
+                estado = "#";
+            }
         }
     }
 
-    /**
-     * (non-Javadoc)
-     * 
-     * @see java.lang.Object#toString()
-     */
+    public void convertirEnCortafuegos() {
+        tipoTerreno = "~";
+        combustible = 0;
+    }
+
+    public boolean esBarrera() {
+        return tipoTerreno.equals("a") || tipoTerreno.equals("~") || tipoTerreno.equals("^");
+    }
+
+    public String getNombreTerreno() {
+        if (tipoTerreno.equals("T")) return "Árbol";
+        if (tipoTerreno.equals("m")) return "Matorral";
+        if (tipoTerreno.equals("a")) return "Agua";
+        if (tipoTerreno.equals("~")) return "Cortafuegos";
+        return "Roca";
+    }
+
     @Override
     public String toString() {
-        if (this.estado.equals("*")) {
+        if (estado.equals("*")) {
             return "*";
-        } else if (this.estado.equals("#")) {
+        } else if (estado.equals("#")) {
             return "#";
         } else {
-            return this.tipoTerreno;
+            return tipoTerreno;
         }
     }
-}// cierro la clase
+}
